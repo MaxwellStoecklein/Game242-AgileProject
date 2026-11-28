@@ -11,7 +11,7 @@ public class CutSkill : SkillAction
 
     public override IEnumerator ActionCoroutine(Actor myActor)
     {
-        
+        // Correct input values to an int.
         Vector3 dir = myActor.GetFacingRotation();
         Vector3Int dirInt = new Vector3Int(0, 0, 0);
         if (dir.x > 0)
@@ -78,20 +78,22 @@ public class CutSkill : SkillAction
 
         #endregion
         
-        // Continue action calcs
+        // Try to get a victim.
         Actor victim = TurnSystem.instance.GetActorAtTile(TurnSystem.instance.GetTilemap().WorldToCell(
             myActor.GetPosition()
-            + dir));
+            + dirInt));
         
         if (victim !=null)
         {
+            // Tell victim to take damage.
             Debug.Log($"Attack hit {victim.name}!");
             victim.Hit(myActor.GetAttack());
         }
         else
         {
+            // Missed.
             Debug.Log($"No one found at " +
-                      $"{TurnSystem.instance.GetTilemap().WorldToCell(myActor.GetPosition() + dir)}" +
+                      $"{TurnSystem.instance.GetTilemap().WorldToCell(myActor.GetPosition() + dirInt)}" +
                       $"... Attack missed.");
         }
         
