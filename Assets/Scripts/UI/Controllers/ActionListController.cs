@@ -109,4 +109,6 @@ public class ActionListController : MonoBehaviour
     {
         element.gameObject.GetComponentInChildren<TMP_Text>().text = "ActionName";
     }
+
+    
 }

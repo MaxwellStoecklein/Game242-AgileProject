@@ -37,6 +37,15 @@ public class DiscreetButtonControl: MonoBehaviour
             Debug.Log("Ready");
             tmp.ChildReady();
         }
+        else
+        {
+            InventoryListController invTemp = GetComponentInParent<InventoryListController>();
+            if (invTemp != null)
+            {
+                Debug.Log("Ready");
+                invTemp.ChildReady();
+            }
+        }
         //ParseAction();
 
     }
@@ -77,6 +86,14 @@ public class DiscreetButtonControl: MonoBehaviour
 
     public void SendRequest()
     {
+        if (parsedAction is ItemAction)
+        {
+            if (GetComponentInChildren<TMP_Text>().text != "---")
+            {
+                TurnSystem.instance.GetInventory().RemoveAt(GetComponentInParent<InventoryListController>()
+                    .GetMyIndex(this));
+            }
+        }
         GetComponentInParent<PanelControl>().ReceiveRequest(targetMenu, this);
     }
     

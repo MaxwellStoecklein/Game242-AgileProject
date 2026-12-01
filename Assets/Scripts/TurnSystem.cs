@@ -29,6 +29,8 @@ public class TurnSystem : MonoBehaviour
     
     private Dictionary<Actor, MoveAction> moveQueue = new();
     private Dictionary<Actor, IEntityAction> actionQueue = new();
+    private List<ItemAction> inventory = new List<ItemAction>();
+    public int invSize { get => inventory.Count; }
     
     private int currentActorTurn = -1;
     private Actor currentActor;
@@ -61,7 +63,7 @@ public class TurnSystem : MonoBehaviour
 
     void InitTurnOrderState()
     {
-        for (int i = 0; i < 10; i++)
+        /*for (int i = 0; i < 10; i++)
         {
             if (i == 0)
             {
@@ -84,8 +86,50 @@ public class TurnSystem : MonoBehaviour
             else
             {
                 AddActor(enemyPrefab);
+                actors[i].InitAI("RoamerAI");
             }
-        }
+        }*/
+
+        #region AITests
+
+        ForceSpawnActor(playerPrefab);
+        actors[0].transform.position = new Vector3(-15f, 6f);
+        actors[0].SetPosition(actors[0].transform.position);
+        actors[0].SetLeader();
+        actors[0].InitStats();
+        
+        // Hostile
+        ForceSpawnActor(enemyPrefab);
+        actors[1].InitAI("HostileAI");
+        actors[1].transform.position = new Vector3(-18f, 8f);
+        actors[1].SetPosition(actors[1].transform.position);
+        ForceSpawnActor(enemyPrefab);
+        actors[2].InitAI("HostileAI");
+        actors[2].transform.position = new Vector3(-15f, 8f);
+        actors[2].SetPosition(actors[2].transform.position);
+        
+        // Roamer
+        ForceSpawnActor(enemyPrefab);
+        actors[3].InitAI("RoamerAI");
+        actors[3].transform.position = new Vector3(13f, -8f);
+        actors[3].SetPosition(actors[3].transform.position);
+        
+        // Dummy
+        ForceSpawnActor(enemyPrefab);
+        actors[4].InitAI("DummyAI");
+        actors[4].transform.position = new Vector3(-1f, 8f);
+        actors[4].SetPosition(actors[4].transform.position);
+        ForceSpawnActor(enemyPrefab);
+        actors[5].InitAI("DummyAI");
+        actors[5].transform.position = new Vector3(1f, 8f);
+        actors[5].SetPosition(actors[5].transform.position);
+
+        #endregion
+        
+        inventory.Add(new PotionItem());
+        inventory.Add(new PotionItem());
+        inventory.Add(new PotionItem());
+        
         NextTurn();
     }
     
@@ -127,6 +171,16 @@ public class TurnSystem : MonoBehaviour
         }
     }
 
+    void ForceSpawnActor(GameObject actor)
+    {
+        Actor temp;
+        actors.Add(temp = Instantiate(actor).GetComponent<Actor>());
+        temp.SetName((actors.Count).ToString());
+        temp.SetMaxHealth(10);
+        temp.InitStats();
+        temp.Rotate(Vector2.down);
+    }
+
     private bool FindPlayer(Actor actor)
     {
         return actor is Player;
@@ -155,10 +209,14 @@ public class TurnSystem : MonoBehaviour
                 StartPlayerAITurn();
             }
         }
-        else
+        else if (currentActor.GetHealth() > 0)
         {
             //Debug.Log("Starting enemy turn.");
             StartEnemyTurn();
+        }
+        else
+        {
+            NextTurn();
         }
     }
 
@@ -200,14 +258,14 @@ public class TurnSystem : MonoBehaviour
             Debug.Log($"Actor {currentActor.GetName()} moved.");
             moveQueue.Add(currentActor, (MoveAction)action);
         }
-        else if (action is SkillAction)
+        else if (action is SkillAction || action is ItemAction)
         {
             if (currentActor is Player)
             {
                 //yield return StartCoroutine(PlayerActCoroutine());
                 yield return StartCoroutine(action.ActionCoroutine(currentActor));
                 Debug.Log($"Actor {currentActor.GetName()} executed act! They're a player so they skipped queue.");
-
+                
                 /*if (moveQueue.Count > 0)
                 {
                     yield return StartCoroutine(MoveQueueCoroutine());
@@ -230,15 +288,15 @@ public class TurnSystem : MonoBehaviour
             }
         }
 
-        if (actors[(currentActorTurn + 1) % actors.Count] is Player)
+        if (/*currentActor is Player || */actors[(currentActorTurn + 1) % actors.Count] is Player)
         {
             Debug.Log("Next turn is player.");
             if (manualMode || actors[(currentActorTurn + 1) % actors.Count].IsLeader())
             {
                 Debug.Log("Manual Mode is on or next player is the leader");
-                yield return StartCoroutine(MoveQueueCoroutine());
-
                 yield return StartCoroutine(ActQueueCoroutine());
+
+                yield return StartCoroutine(MoveQueueCoroutine());
             }
             else if (!manualMode)
             {
@@ -474,6 +532,11 @@ public class TurnSystem : MonoBehaviour
     public Actor GetCurrentActor()
     {
         return currentActor;
+    }
+
+    public List<ItemAction> GetInventory()
+    {
+        return inventory;
     }
 
     public Tilemap GetTilemap()

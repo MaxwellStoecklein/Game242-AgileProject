@@ -8,7 +8,7 @@ public class Enemy : Actor
 
     public IEntityAction ChooseAction()
     {
-        IEntityAction action;
+        /*IEntityAction action;
         
         switch (RngManager.instance.AIRandom.NextInt(0, 2))
         {
@@ -55,9 +55,20 @@ public class Enemy : Actor
                 FlashSkill errorSkill = new FlashSkill();
                 action = errorSkill;
                 break;
-        }
+        }*/
 
-        return action;
+        if (myAI != null)
+        {
+            return myAI.GetAction(transform, this);
+        }
+        else
+        {
+            MoveAction moveAction = new MoveAction();
+            moveAction.destination = GridManager.instance.StageMap.CellToWorld(
+                new Vector3Int((int)math.round(transform.position.x), (int)math.round(transform.position.y)));
+            Debug.LogWarning($"{this.name} has no initialized AI!");
+            return moveAction;
+        }
     }
 
     public void AcceptQueueRequest()

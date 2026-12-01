@@ -20,7 +20,7 @@ public class InitSceneLoader : MonoBehaviour
     IEnumerator Waiter()
     {
         yield return new WaitForSeconds(1);
-        SceneManager.LoadScene("TurnOrderTests");
+        SceneManager.LoadScene("AITests");
     }
 
     // Update is called once per frame

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: TestPlayer
   m_EditorClassIdentifier: Assembly-CSharp::StatSheet
   entityName: TestPlayer
-  maxHealth: 10
+  maxHealth: 500
   maxMana: 100
   attack: 5
   defense: 5

@@ -34,3 +34,17 @@ For each menu option,
         set MenuOption,
         set display text to displaytext property of MenuOption,
 Set cursor to pos of top element in both UIManager and MenuControl.
+
+
+spawns
+
+hostile
+x-18 y8
+x-15 y8
+
+roamer
+x13 y-8
+
+target dummy
+x-1 y8
+x1 y8

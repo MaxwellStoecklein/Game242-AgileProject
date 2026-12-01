@@ -147,7 +147,15 @@ public class UIManager : MonoBehaviour
         GameObject damageText = Instantiate(damageTextPrefab);
         damageText.transform.SetParent(canvas.transform);
         damageText.transform.position = Camera.main.WorldToScreenPoint(victim.transform.position);
-        damageText.GetComponentInChildren<TMP_Text>().text = $"{-damage}";
+
+        if (damage >= 0)
+        {
+            damageText.GetComponentInChildren<TMP_Text>().text = $"+{damage}";
+        }
+        else
+        {
+            damageText.GetComponentInChildren<TMP_Text>().text = $"{damage}";
+        }
 
         Vector3 textOrigin = damageText.transform.position;
         Vector3 textDestination = new Vector3(textOrigin.x, textOrigin.y + 100f, textOrigin.z);

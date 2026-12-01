@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -24,19 +25,8 @@ public abstract class Actor : MonoBehaviour
     [SerializeField] protected bool isLeader;
 
     [SerializeField] protected StatSheet statSheet;
-
-    /*public class Action
-    {
-        public enum ActionType
-        {
-            Act,
-            Move,
-            Idle
-        }
-        
-        public ActionType actionType;
-        public Vector3 destination;
-    }*/
+    
+    protected IActorAI myAI = null;
     
     #region Setters
 
@@ -60,6 +50,10 @@ public abstract class Actor : MonoBehaviour
         isLeader = leader;
     }
 
+    public void SetHealth(int newHealth)
+    {
+        health = newHealth;
+    }
     #endregion
     
     #region Getters
@@ -84,39 +78,6 @@ public abstract class Actor : MonoBehaviour
     
     #endregion
     
-    /*public Actor(string newName, int newMaxHealth)
-    {
-        name = newName;
-        maxHealth = newMaxHealth;
-        health = newMaxHealth;
-        isLeader = false;
-        facingRotation = Vector2.down;
-    }
-
-    public Actor()
-    {
-        name = "";
-        maxHealth = 10;
-        health = maxHealth;
-        isLeader = false;
-        facingRotation = Vector2.down;
-    }*/
-
-    /*public IEnumerator Move(Vector3Int direction)
-    {
-        float timer = 0f;
-        Vector3 oldPos = position;
-        Vector3 newPos = GridManager.instance.StageMap.CellToWorld((Vector3Int)(position + direction));
-        while (timer < 0.5f)
-        {
-            transform.position = Vector3.Lerp(oldPos, newPos, timer / 0.5f);
-            timer += Time.deltaTime;
-            yield return null;
-        }
-
-        transform.position = newPos;
-        position += direction;
-    }*/
 
     public void InitStats()
     {
@@ -130,13 +91,49 @@ public abstract class Actor : MonoBehaviour
         actions = new List<string>(statSheet.actions);
     }
 
+    public void InitAI(IActorAI newAI)
+    {
+        Assembly assembly = Assembly.GetExecutingAssembly();
+        myAI = assembly.CreateInstance((newAI.GetType().ToString())) as IActorAI;
+    }
+
+    public void InitAI(string newAIName)
+    {
+        Assembly assembly = Assembly.GetExecutingAssembly();
+        myAI = assembly.CreateInstance(newAIName) as IActorAI;
+    }
+
     public void Hit(int damage)
     {
         int damageTaken = damage - defense / 2;
         health -= damageTaken;
         
         // Animation
-        UIManager.instance.RequestDamageNumberUI(this.gameObject, damageTaken);
+        UIManager.instance.RequestDamageNumberUI(this.gameObject, -damageTaken);
+
+        if (health <= 0)
+        {
+            foreach (var sprite in GetComponentsInChildren<SpriteRenderer>())
+            {
+                sprite.enabled = false;
+                SetPosition(new Vector3(999f, 999f, 999f));
+            }
+        }
+    }
+
+    public void Heal(int healing)
+    {
+        if (health + healing > maxHealth)
+        {
+            health = maxHealth;
+            UIManager.instance.RequestDamageNumberUI(this.gameObject, (healing + health) - maxHealth);
+        }
+        else
+        {
+            health += healing;
+            UIManager.instance.RequestDamageNumberUI(this.gameObject, healing);
+        }
+        
     }
 
     public void Rotate(Vector2 rotDir)
