@@ -8,6 +8,7 @@ using UnityEngine;
 using UnityEngine.Tilemaps;
 using UnityEngine.UI;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 using Random = Unity.Mathematics.Random;
 
 
@@ -20,12 +21,18 @@ public class TurnSystem : MonoBehaviour
     public static TurnSystem instance;
     
     public InputSystem_Actions actions;
+    
     [SerializeField] private Tilemap tilemap;
-
+    [SerializeField] private ExtendedTile doorOne;
+    [SerializeField] private ExtendedTile doorTwo;
+    public BoundsInt bounds;
+    private List<Vector3Int> doors = new List<Vector3Int>();
+    
     public GameObject playerPrefab;
     public GameObject enemyPrefab;
     
     private List<Actor> actors = new();
+    private List<Enemy> enemies = new();
     
     private Dictionary<Actor, MoveAction> moveQueue = new();
     private Dictionary<Actor, IEntityAction> actionQueue = new();
@@ -93,38 +100,80 @@ public class TurnSystem : MonoBehaviour
         #region AITests
 
         ForceSpawnActor(playerPrefab);
-        actors[0].transform.position = new Vector3(-15f, 6f);
+        actors[0].transform.position = new Vector3(-1, -6f);
         actors[0].SetPosition(actors[0].transform.position);
         actors[0].SetLeader();
         actors[0].InitStats();
         
         // Hostile
-        ForceSpawnActor(enemyPrefab);
+        /*ForceSpawnActor(enemyPrefab);
         actors[1].InitAI("HostileAI");
-        actors[1].transform.position = new Vector3(-18f, 8f);
+        actors[1].transform.position = new Vector3(-2f, 5f);
         actors[1].SetPosition(actors[1].transform.position);
+        enemies.Add(actors[1] as Enemy);
         ForceSpawnActor(enemyPrefab);
         actors[2].InitAI("HostileAI");
-        actors[2].transform.position = new Vector3(-15f, 8f);
+        actors[2].transform.position = new Vector3(0f, 5f);
         actors[2].SetPosition(actors[2].transform.position);
-        
+        enemies.Add(actors[2] as Enemy);
         // Roamer
         ForceSpawnActor(enemyPrefab);
         actors[3].InitAI("RoamerAI");
-        actors[3].transform.position = new Vector3(13f, -8f);
+        actors[3].transform.position = new Vector3(-8f, 7f);
         actors[3].SetPosition(actors[3].transform.position);
-        
+        enemies.Add(actors[3] as Enemy);*/
         // Dummy
-        ForceSpawnActor(enemyPrefab);
+        /*ForceSpawnActor(enemyPrefab);
         actors[4].InitAI("DummyAI");
         actors[4].transform.position = new Vector3(-1f, 8f);
         actors[4].SetPosition(actors[4].transform.position);
         ForceSpawnActor(enemyPrefab);
         actors[5].InitAI("DummyAI");
         actors[5].transform.position = new Vector3(1f, 8f);
-        actors[5].SetPosition(actors[5].transform.position);
+        actors[5].SetPosition(actors[5].transform.position);*/
 
         #endregion
+
+        int xIncrement = 0;
+        int yIncrement = 0;
+
+        int loopSizeX = Mathf.Abs(bounds.x - bounds.size.x);
+        int loopSizeY = Mathf.Abs(bounds.y - bounds.size.y);
+        
+        if (bounds.x > bounds.size.x)
+            xIncrement = -1;
+        else xIncrement = 1;
+        if (bounds.y > bounds.size.y)
+            yIncrement = -1;
+        else yIncrement = 1;
+        
+        int a = bounds.x;
+        int b = bounds.y;
+
+        Debug.Log($"Loop Size: {loopSizeX}x {loopSizeY}y\n" +
+                  $"Bounds: {a}x {b}y\n" +
+                  $"Increments: {xIncrement}x {yIncrement}y");
+        for (int i = 0; i < loopSizeX; i++)
+        {
+            for (int j = 0; j < loopSizeY; j++)
+            {
+                ExtendedTile tile = tilemap.GetTile(new Vector3Int(a, b, 0)) as ExtendedTile;
+                /*if (tile != null)
+                    Debug.Log($"Found tile {tile.tileType} at {a}x, {b}y");
+                else
+                    Debug.Log($"Invalid tile at {a}x, {b}y");*/
+                if (tile != null &&
+                    tile.tileType == ExtendedTile.TileType.Stairs)
+                {
+                    doors.Add(new Vector3Int(a, b, 0));
+                }
+                b += yIncrement;
+            }
+            a += xIncrement;
+            b = bounds.y;
+        }
+
+        Debug.Log($"Doors: {doors.Count}");
         
         inventory.Add(new PotionItem());
         inventory.Add(new PotionItem());
@@ -188,6 +237,24 @@ public class TurnSystem : MonoBehaviour
 
     void NextTurn()
     {
+        int deadCount = 0;
+        foreach (Enemy enemy in enemies)
+        {
+            if (enemy.GetHealth() <= 0)
+            {
+                deadCount++;
+            }
+        }
+
+        if (enemies.Count <= 0 || deadCount >= enemies.Count)
+        {
+            foreach (var door in doors)
+            {
+                tilemap.SetTile(door, doorOne);
+            }
+            Debug.Log("Opened doors");
+        }
+        
         // Player or enemy turn?
         currentActorTurn = (currentActorTurn + 1) % actors.Count;
         currentActor = actors[currentActorTurn];
@@ -198,10 +265,22 @@ public class TurnSystem : MonoBehaviour
             //Debug.Log("Starting player turn.");
             if (manualMode)
             {
+                if (tilemap.GetTile<ExtendedTile>(tilemap.WorldToCell(currentActor.GetPosition())).tileType ==
+                    ExtendedTile.TileType.Stairs)
+                {
+                    SceneManager.LoadScene("WinScreen");
+                }
+                
                 StartPlayerTurn();
             }
             else if (currentActor.IsLeader())
             {
+                if (tilemap.GetTile<ExtendedTile>(tilemap.WorldToCell(currentActor.GetPosition())).tileType ==
+                    ExtendedTile.TileType.Stairs)
+                {
+                    SceneManager.LoadScene("WinScreen");
+                }
+                
                 StartPlayerTurn();
             }
             else
@@ -216,7 +295,13 @@ public class TurnSystem : MonoBehaviour
         }
         else
         {
-            NextTurn();
+            moveQueue.Remove(currentActor);
+            actionQueue.Remove(currentActor);
+            MoveAction stall = new MoveAction();
+            stall.destination = currentActor.transform.position;
+            //moveQueue.Add(currentActor, stall);
+            StartCoroutine(ExecuteAction(stall));
+            //NextTurn();
         }
     }
 

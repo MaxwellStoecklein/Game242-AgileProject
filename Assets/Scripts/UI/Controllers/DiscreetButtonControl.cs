@@ -72,6 +72,10 @@ public class DiscreetButtonControl: MonoBehaviour
                 GetComponentInChildren<TMP_Text>().text = "---";
             }
         }
+        else
+        {
+            parsedAction = null;
+        }
     }
 
     public IEntityAction GetAction()

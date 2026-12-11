@@ -44,5 +44,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d7063d9aba1682be6921514a0ec55fe1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ControlManager
-  menuMode: 0
+  onReload:
+    m_PersistentCalls:
+      m_Calls: []
   turnSystem: {fileID: 0}

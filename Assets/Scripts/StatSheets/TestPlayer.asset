@@ -15,7 +15,7 @@ MonoBehaviour:
   entityName: TestPlayer
   maxHealth: 500
   maxMana: 100
-  attack: 5
+  attack: 100
   defense: 5
   magicAttack: 5
   magicDefense: 5

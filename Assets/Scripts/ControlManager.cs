@@ -1,6 +1,8 @@
 using System;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 public class ControlManager : MonoBehaviour
 {
@@ -30,6 +32,11 @@ public class ControlManager : MonoBehaviour
         }
     }
 
+    private void OnDestroy()
+    {
+        
+    }
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -38,6 +45,9 @@ public class ControlManager : MonoBehaviour
 
         #region Link_Control_Functions
 
+        PlayerControls.Player.Reload.performed += ctx => Reload();
+        PlayerControls.UI.Reload.performed += ctx => Reload();
+        
         // NOTE: The order these are listed in is important. Attaching Select to Attack.performed
         // before attaching StandardAttack to Attack.performed will cause the player to instantly use a
         // standard attack when trying to exit the main menu by selecting the "Back" option as opposed to
@@ -75,12 +85,20 @@ public class ControlManager : MonoBehaviour
         uiMode = false;
         
         // TODO: Remove UI control mode. Caused issues reading inputs.
+        PlayerControls.Player.Enable();
         PlayerControls.UI.Disable();
         
         // ErrorChecker should ALWAYS be enabled. This alerts when no valid control mode is enabled, which should
         // NEVER happen. 
         PlayerControls.ErrorChecker.Enable();
 
+    }
+
+    public void Reload()
+    {
+        PlayerControls.UI.Disable();
+        PlayerControls.Player.Enable();
+        SceneManager.LoadScene("Cleanup");
     }
 
     public void SetToMoveMode()

@@ -48,3 +48,26 @@ x13 y-8
 target dummy
 x-1 y8
 x1 y8
+
+
+
+
+
+
+bounds
+-12 12
+11 -13
+
+
+
+win cond spawns
+pl : -1 -6
+roamer: -8 7
+hostile:
+-2 5
+0 5
+
+
+
+
+

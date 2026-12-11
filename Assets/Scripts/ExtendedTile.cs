@@ -10,7 +10,8 @@ public class ExtendedTile : Tile
         Floor,
         Wall,
         Water,
-        Air
+        Air,
+        Stairs
     }
     
     [Header("Configuration")]

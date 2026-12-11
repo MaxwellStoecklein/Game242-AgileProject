@@ -14,5 +14,14 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/AITests.unity
     guid: ddf2cda9df64b985caf9a06e2c2f0c5e
+  - enabled: 1
+    path: Assets/Scenes/WinCondition.unity
+    guid: b171c85ed40ae435391aadd9328091cc
+  - enabled: 1
+    path: Assets/Scenes/Cleanup.unity
+    guid: 8f280460a8a98613da1f7ae00e2b9492
+  - enabled: 1
+    path: Assets/Scenes/WinScreen.unity
+    guid: c54c9eb2d38a5788d98603058f15e358
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}

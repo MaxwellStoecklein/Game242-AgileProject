@@ -7,7 +7,7 @@ public class InventoryListController : MonoBehaviour
     bool started = false;
     int readyCount = 0;
     
-    List<DiscreetButtonControl> elements = new List<DiscreetButtonControl>(); // TODO: Turn into dict with <Ctrk, Action> pair
+    List<DiscreetButtonControl> elements = new List<DiscreetButtonControl>(); // TODO: Turn into dict with <Ctrl, Action> pair
 
     private void OnEnable()
     {
@@ -30,11 +30,11 @@ public class InventoryListController : MonoBehaviour
         List<ItemAction> currentItems = TurnSystem.instance.GetInventory();
         int index = 0;
 
-        foreach (ItemAction itemName in currentItems)
+        foreach (ItemAction item in currentItems)
         {
             if (index < elements.Count)
             {
-                elements[index].actionName = currentItems[index].GetType().ToString();
+                elements[index].actionName = item.GetType().ToString();
                 elements[index].ParseAction();
                 index++;
             }
@@ -43,6 +43,8 @@ public class InventoryListController : MonoBehaviour
         for (; index < elements.Count; index++)
         {
             elements[index].GetComponentInChildren<TMP_Text>().text = "---";
+            elements[index].actionName = string.Empty;
+            elements[index].ParseAction();
         }
     }
     
