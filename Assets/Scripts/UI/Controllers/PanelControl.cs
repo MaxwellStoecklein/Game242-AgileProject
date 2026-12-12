@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 public class PanelControl : MenuControl
 {
-    private List<DiscreetButtonControl> elements = new ();
+    public List<DiscreetButtonControl> elements = new ();
     public int elementIndex = 0;
     
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -39,22 +39,62 @@ public class PanelControl : MenuControl
         List<DiscreetButtonControl> tmp = GetComponentsInChildren<DiscreetButtonControl>().ToList();
         foreach (DiscreetButtonControl button in tmp)
             elements.Add(button);
-        Debug.Log($"Element count: {elements.Count}");
-        Debug.Log($"My name: {gameObject.name}");
-        Debug.Log($"Element 0 pos: {elements[0].gameObject.transform.position}");
-        Debug.Log($"Element 0 name:  {elements[0].gameObject.name}");
-
-        elementIndex = 0;
         
-        /*Vector2 pos = elements[elementIndex].gameObject.transform.position;
-        Debug.Log($"Position: {pos}");
-        pos.x -= elements[elementIndex].gameObject.GetComponent<RectTransform>().sizeDelta.x / 2;
-        Debug.Log($"Adjusted Position: {pos}");
-        UIManager.instance.InitCursor(pos);*/
+        if (elements.Count > 0)
+        {
+            Debug.Log($"Element count: {elements.Count}");
+            Debug.Log($"My name: {gameObject.name}");
+            Debug.Log($"Element 0 pos: {elements[0].gameObject.transform.position}");
+            Debug.Log($"Element 0 name:  {elements[0].gameObject.name}");
+
+            elementIndex = 0;
+        
+            /*Vector2 pos = elements[elementIndex].gameObject.transform.position;
+            Debug.Log($"Position: {pos}");
+            pos.x -= elements[elementIndex].gameObject.GetComponent<RectTransform>().sizeDelta.x / 2;
+            Debug.Log($"Adjusted Position: {pos}");
+            UIManager.instance.InitCursor(pos);*/
+        }
         UIManager.instance.InitCursor();
     }
 
     public override Vector2 MoveCursor(Vector2 dir)
+    {
+        Debug.Log($"My name: {gameObject.name}");
+        Debug.Log($"Element 0 pos: {elements[0].gameObject.transform.position}");
+        Debug.Log($"Element 0 name:  {elements[0].gameObject.name}");
+        
+        dir *= -1;
+        if (elementIndex + Mathf.RoundToInt(dir.y) < elements.Count && 
+            elementIndex + Mathf.RoundToInt(dir.y) >= 0)
+        {
+            elementIndex += Mathf.RoundToInt(dir.y);
+            Vector2 pos = elements[elementIndex].gameObject.transform.position;
+            Debug.Log($"Pos: {pos}");
+            pos.x -= elements[elementIndex].gameObject.GetComponent<RectTransform>().sizeDelta.x * 1.5f;
+            return pos;
+        }
+        else if (elementIndex + Mathf.RoundToInt(dir.y) >= elements.Count)
+        {
+            elementIndex = 0;
+            Vector2 pos = elements[elementIndex].gameObject.transform.position;
+            Debug.Log($"Pos: {pos}");
+            pos.x -= elements[elementIndex].gameObject.GetComponent<RectTransform>().sizeDelta.x * 1.5f;
+            return pos;
+        }
+        else if (elementIndex + Mathf.RoundToInt(dir.y) < 0)
+        {
+            elementIndex = elements.Count - 1;
+            Vector2 pos = elements[elementIndex].gameObject.transform.position;
+            Debug.Log($"Pos: {pos}");
+            pos.x -= elements[elementIndex].gameObject.GetComponent<RectTransform>().sizeDelta.x * 1.5f;
+            return pos;
+        }
+        return Vector2.zero;
+    }
+    
+    // readd override
+    public Vector2 MoveCursorBK(Vector2 dir)
     {
         Debug.Log($"My name: {gameObject.name}");
         Debug.Log($"Element 0 pos: {elements[0].gameObject.transform.position}");

@@ -30,9 +30,11 @@ public class TurnSystem : MonoBehaviour
     
     public GameObject playerPrefab;
     public GameObject enemyPrefab;
+    public GameObject potionPrefab;
     
     private List<Actor> actors = new();
     private List<Enemy> enemies = new();
+    private Dictionary<GameObject, Vector3Int> groundItems = new();
     
     private Dictionary<Actor, MoveAction> moveQueue = new();
     private Dictionary<Actor, IEntityAction> actionQueue = new();
@@ -106,7 +108,7 @@ public class TurnSystem : MonoBehaviour
         actors[0].InitStats();
         
         // Hostile
-        /*ForceSpawnActor(enemyPrefab);
+        ForceSpawnActor(enemyPrefab);
         actors[1].InitAI("HostileAI");
         actors[1].transform.position = new Vector3(-2f, 5f);
         actors[1].SetPosition(actors[1].transform.position);
@@ -121,7 +123,7 @@ public class TurnSystem : MonoBehaviour
         actors[3].InitAI("RoamerAI");
         actors[3].transform.position = new Vector3(-8f, 7f);
         actors[3].SetPosition(actors[3].transform.position);
-        enemies.Add(actors[3] as Enemy);*/
+        enemies.Add(actors[3] as Enemy);
         // Dummy
         /*ForceSpawnActor(enemyPrefab);
         actors[4].InitAI("DummyAI");
@@ -175,9 +177,12 @@ public class TurnSystem : MonoBehaviour
 
         Debug.Log($"Doors: {doors.Count}");
         
+        AddItem(potionPrefab, new Vector3Int(-2, -2, 0));
+        AddItem(potionPrefab, new Vector3Int(4, -2, 0));
+        
+        /*inventory.Add(new PotionItem());
         inventory.Add(new PotionItem());
-        inventory.Add(new PotionItem());
-        inventory.Add(new PotionItem());
+        inventory.Add(new PotionItem());*/
         
         NextTurn();
     }
@@ -218,6 +223,13 @@ public class TurnSystem : MonoBehaviour
             }
             return false;
         }
+    }
+
+    void AddItem(GameObject item, Vector3Int pos)
+    {
+        GameObject tempItem = Instantiate(item);
+        tempItem.transform.position = pos;
+        groundItems.Add(tempItem, pos);
     }
 
     void ForceSpawnActor(GameObject actor)
@@ -266,7 +278,7 @@ public class TurnSystem : MonoBehaviour
             if (manualMode)
             {
                 if (tilemap.GetTile<ExtendedTile>(tilemap.WorldToCell(currentActor.GetPosition())).tileType ==
-                    ExtendedTile.TileType.Stairs)
+                    ExtendedTile.TileType.Stairs && (deadCount >= enemies.Count || enemies.Count <= 0))
                 {
                     SceneManager.LoadScene("WinScreen");
                 }
@@ -275,8 +287,9 @@ public class TurnSystem : MonoBehaviour
             }
             else if (currentActor.IsLeader())
             {
+                UIManager.instance.UpdateHealth(currentActor.GetHealth(), currentActor.GetMaxHealth());
                 if (tilemap.GetTile<ExtendedTile>(tilemap.WorldToCell(currentActor.GetPosition())).tileType ==
-                    ExtendedTile.TileType.Stairs)
+                    ExtendedTile.TileType.Stairs && (deadCount >= enemies.Count || enemies.Count <= 0))
                 {
                     SceneManager.LoadScene("WinScreen");
                 }
@@ -314,7 +327,22 @@ public class TurnSystem : MonoBehaviour
     
     void StartPlayerTurn()
     {
+        UIManager.instance.UpdateHealth(currentActor.GetHealth(), currentActor.GetMaxHealth());
+        
         // On turn start checks (e.g DoTs, )
+        Vector3Int playerPosInt = new Vector3Int(Mathf.RoundToInt(currentActor.GetPosition().x), 
+            Mathf.RoundToInt(currentActor.GetPosition().y),
+            0);
+        foreach (var groundItem in groundItems)
+        {
+            if (playerPosInt == groundItem.Value)
+            {
+                inventory.Add(new PotionItem());
+                groundItems.Remove(groundItem.Key);
+                Destroy(groundItem.Key);
+                break;
+            }
+        }
         
         // set actionable to true (UI and controls scripts check this to see if they should listen to player)
         

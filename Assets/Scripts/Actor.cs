@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.SceneManagement;
 
 public abstract class Actor : MonoBehaviour
 {
@@ -27,6 +29,8 @@ public abstract class Actor : MonoBehaviour
     [SerializeField] protected StatSheet statSheet;
     
     protected IActorAI myAI = null;
+    
+    protected UnityEvent healthUpdate = new UnityEvent();
     
     #region Setters
 
@@ -107,9 +111,15 @@ public abstract class Actor : MonoBehaviour
     {
         int damageTaken = damage - defense / 2;
         health -= damageTaken;
+
+        if (this is Player && isLeader)
+        {
+            UIManager.instance.UpdateHealth(health, maxHealth);
+        }
         
         // Animation
         UIManager.instance.RequestDamageNumberUI(this.gameObject, -damageTaken);
+        healthUpdate.Invoke();
 
         if (health <= 0)
         {
@@ -117,6 +127,11 @@ public abstract class Actor : MonoBehaviour
             {
                 sprite.enabled = false;
                 SetPosition(new Vector3(999f, 999f, 999f));
+            }
+
+            if (this is Player && isLeader)
+            {
+                SceneManager.LoadScene("LoseScreen");
             }
         }
     }
@@ -126,11 +141,19 @@ public abstract class Actor : MonoBehaviour
         if (health + healing > maxHealth)
         {
             health = maxHealth;
+            if (this is Player && isLeader)
+            {
+                UIManager.instance.UpdateHealth(health, maxHealth);
+            }
             UIManager.instance.RequestDamageNumberUI(this.gameObject, (healing + health) - maxHealth);
         }
         else
         {
             health += healing;
+            if (this is Player && isLeader)
+            {
+                UIManager.instance.UpdateHealth(health, maxHealth);
+            }
             UIManager.instance.RequestDamageNumberUI(this.gameObject, healing);
         }
         

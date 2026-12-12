@@ -20,6 +20,8 @@ public class UIManager : MonoBehaviour
     public MenuControl currentMenu;
     public MenuControl rootMenu;
 
+    public TMP_Text healthText;
+
     public GameObject cursor;
 
     private void Awake()
@@ -46,6 +48,11 @@ public class UIManager : MonoBehaviour
     {
         
     }
+
+    public void UpdateHealth(int health, int maxHealth)
+    {
+        healthText.text = $"HP: {health}/{maxHealth}";
+    }
     
     public void MenuSetup(MenuControl menu)
     {
@@ -66,7 +73,11 @@ public class UIManager : MonoBehaviour
     {
         if (currentMenu != null)
         {
-            cursor.transform.position = currentMenu.MoveCursor(dir);
+            PanelControl panel = currentMenu as PanelControl;
+            if (panel != null && panel.elements.Count > 0)
+            {
+                cursor.transform.position = currentMenu.MoveCursor(dir);
+            }
         }
     }
 
@@ -74,7 +85,11 @@ public class UIManager : MonoBehaviour
     {
         if (currentMenu != null)
         {
-            currentMenu.SelectElement();
+            PanelControl panel = currentMenu as PanelControl;
+            if (panel != null && panel.elements.Count > 0)
+            {
+                currentMenu.SelectElement();
+            }
         }
     }
     

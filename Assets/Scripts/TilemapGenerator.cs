@@ -3,8 +3,10 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
+
 public class TilemapGenerator : MonoBehaviour
 {
+#if UNITY_EDITOR
     [ContextMenu("Generate Tilemap")]
     public void GenerateTilemap()
     {
@@ -37,4 +39,6 @@ public class TilemapGenerator : MonoBehaviour
             }
         }
     }
+#endif
+    
 }
